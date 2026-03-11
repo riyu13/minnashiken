@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>みんなの日本語 — Ujian Bab 1–25</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --muted: #7a6e62;
+    --border: #d4c9b8;
+    --correct: #2e7d4f;
+    --wrong: #c0392b;
+    --highlight: #fff3cd;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,160,130,0.12) 28px),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b8a898' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+
+  /* ===== START SCREEN ===== */
+  #start-screen {
+    text-align: center;
+    position: relative;
+  }
+
+  .mon-frame {
+    border: 2px solid var(--ink);
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .mon-frame::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+  }
+  .mon-kanji {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 32px;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  .title-jp {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .title-sub {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .chapter-selector {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 28px;
+    margin-bottom: 28px;
+    text-align: left;
+    max-width: 420px;
+    width: 100%;
+  }
+  .chapter-selector h3 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .chapter-btn {
+    padding: 8px 4px;
+    font-size: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .chapter-btn:hover { background: var(--ink); color: var(--paper); }
+  .chapter-btn.active { background: var(--red); color: white; border-color: var(--red); }
+
+  .info-row {
+    display: flex; gap: 16px; max-width: 420px; width: 100%; margin-bottom: 28px;
+  }
+  .info-card {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    text-align: center;
+  }
+  .info-card .num {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    color: var(--red);
+    font-weight: 500;
+    line-height: 1;
+  }
+  .info-card .lbl {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 48px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover { background: var(--red); }
+
+  /* ===== EXAM SCREEN ===== */
+  #exam-screen {
+    justify-content: flex-start;
+    padding: 0;
+  }
+
+  .exam-header {
+    width: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .exam-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+  .exam-meta {
+    display: flex; align-items: center; gap: 20px;
+  }
+  .q-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: rgba(245,240,232,0.7);
+  }
+  .timer-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .timer-ring {
+    width: 38px; height: 38px; position: relative;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .timer-bg { stroke: rgba(255,255,255,0.15); }
+  .timer-fg { stroke: #e8c84a; transition: stroke-dashoffset 1s linear; }
+  .timer-fg.urgent { stroke: #e74c3c; }
+  .timer-num {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--paper);
+  }
+
+  .exam-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    width: 100%;
+  }
+  .exam-progress-bar {
+    height: 100%;
+    background: #e8c84a;
+    transition: width 0.4s ease;
+  }
+
+  .question-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin: 40px auto;
+    padding: 0 24px;
+    flex: 1;
+  }
+
+  .q-chapter-tag {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .q-type-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-size: 20px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 700;
+  }
+  .question-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .option-btn {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper);
+    transform: translateX(3px);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.correct { border-color: var(--correct); background: #f0faf5; color: var(--correct); }
+  .option-btn.wrong { border-color: var(--wrong); background: #fff5f5; color: var(--wrong); }
+  .option-btn.selected-wrong { border-color: var(--wrong); background: #fff5f5; }
+
+  .opt-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    width: 22px; height: 22px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+  .option-btn.correct .opt-label,
+  .option-btn.wrong .opt-label { opacity: 1; }
+
+  .feedback-bar {
+    padding: 12px 18px;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .feedback-bar.show { display: flex; }
+  .feedback-bar.ok { background: #f0faf5; border: 1px solid var(--correct); color: var(--correct); }
+  .feedback-bar.ng { background: #fff5f5; border: 1px solid var(--wrong); color: var(--wrong); }
+
+  .next-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 32px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 3px;
+    float: right;
+    transition: background 0.2s;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: var(--red); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    padding: 40px 24px;
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .result-score-circle {
+    width: 140px; height: 140px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .result-score-circle::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+  }
+  .score-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 40px;
+    font-weight: 500;
+    color: var(--red);
+    line-height: 1;
+  }
+  .score-total {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .result-title-jp {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .result-grade {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .result-grade span {
+    font-weight: 700;
+    font-size: 15px;
+    padding: 2px 10px;
+    border-radius: 3px;
+  }
+  .grade-a { background: #f0faf5; color: var(--correct); }
+  .grade-b { background: #fff8e1; color: #b8860b; }
+  .grade-c { background: #fff3e0; color: #e65100; }
+  .grade-d { background: #fff5f5; color: var(--wrong); }
+
+  .stats-row {
+    display: flex; gap: 12px; max-width: 500px; width: 100%; margin: 0 auto 32px;
+  }
+  .stat-box {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-box .n { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 500; }
+  .stat-box .l { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+  .stat-box.correct-stat .n { color: var(--correct); }
+  .stat-box.wrong-stat .n { color: var(--wrong); }
+  .stat-box.skip-stat .n { color: var(--gold); }
+
+  .review-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    max-width: 600px;
+    width: 100%;
+    padding-left: 2px;
+  }
+  .review-list {
+    max-width: 600px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .review-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 18px;
+    border-left: 4px solid var(--border);
+  }
+  .review-item.r-correct { border-left-color: var(--correct); }
+  .review-item.r-wrong { border-left-color: var(--wrong); }
+  .review-item.r-skip { border-left-color: var(--gold); }
+
+  .ri-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+  }
+  .ri-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .ri-status {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .ri-status.ok { background: #f0faf5; color: var(--correct); }
+  .ri-status.ng { background: #fff5f5; color: var(--wrong); }
+  .ri-status.sk { background: #fff8e1; color: var(--gold); }
+
+  .ri-q { font-size: 14px; margin-bottom: 8px; }
+  .ri-ans { font-size: 12px; color: var(--muted); }
+  .ri-ans strong { color: var(--correct); }
+  .ri-ans .your-wrong { color: var(--wrong); text-decoration: line-through; margin-right: 8px; }
+
+  .restart-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 48px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .restart-btn:hover { background: var(--red); }
+
+  /* Animations */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .question-wrap { animation: slideIn 0.3s ease; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .timer-num.urgent-pulse { animation: pulse 0.6s infinite; }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start-screen" class="screen active">
+  <div class="mon-frame">
+    <span class="mon-kanji">日</span>
+  </div>
+  <div class="title-jp">みんなの日本語</div>
+  <div class="title-sub">Ujian Kosakata &amp; Tata Bahasa · Edisi ke-2</div>
+
+  <div class="chapter-selector">
+    <h3>Pilih Kelompok Bab</h3>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-card">
+      <div class="num">50</div>
+      <div class="lbl">Soal</div>
+    </div>
+    <div class="info-card">
+      <div class="num">60</div>
+      <div class="lbl">Detik/Soal</div>
+    </div>
+    <div class="info-card">
+      <div class="num">50</div>
+      <div class="lbl">Menit Total</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startExam()">始めましょう — Mulai Ujian</button>
+</div>
+
+<!-- EXAM -->
+<div id="exam-screen" class="screen">
+  <div class="exam-header">
+    <span class="exam-title">みんなの日本語</span>
+    <div class="exam-meta">
+      <span class="q-counter" id="q-counter">01 / 50</span>
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg width="38" height="38" viewBox="0 0 38 38">
+            <circle class="timer-bg" cx="19" cy="19" r="16"/>
+            <circle class="timer-fg" id="timer-fg" cx="19" cy="19" r="16"
+              stroke-dasharray="100.5" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-num" id="timer-num">60</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="exam-progress">
+    <div class="exam-progress-bar" id="progress-bar" style="width:2%"></div>
+  </div>
+
+  <div class="question-wrap" id="question-wrap">
+    <!-- injected by JS -->
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-header">
+    <div class="result-score-circle">
+      <div class="score-num" id="r-score">0</div>
+      <div class="score-total" id="r-total">/ 50</div>
+    </div>
+    <div class="result-title-jp" id="r-message">—</div>
+    <div class="result-grade" id="r-grade">—</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px" id="r-chapter-range">—</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box correct-stat"><div class="n" id="r-correct">0</div><div class="l">Benar</div></div>
+    <div class="stat-box wrong-stat"><div class="n" id="r-wrong">0</div><div class="l">Salah</div></div>
+    <div class="stat-box skip-stat"><div class="n" id="r-skip">0</div><div class="l">Waktu Habis</div></div>
+  </div>
+
+  <div class="review-title">Tinjauan Semua Soal</div>
+  <div class="review-list" id="review-list"></div>
+  <button class="restart-btn" onclick="goBack()">もう一度 — Ujian Lagi</button>
+</div>
+
+<script>
+// =============================================
+//  QUESTION BANK — Minna no Nihongo 1 Ed.2
+//  5 bab per kelompok, ~10 soal per kelompok
+// =============================================
+const ALL_QUESTIONS = [
+
+// ===== BAB 1–5 =====
+{ch:"1-5", type:"Kosakata", q:"「わたし」の意味は？\nArti kata 'watashi' adalah...", opts:["Kamu","Kami","Saya","Dia"], ans:2},
+{ch:"1-5", type:"Kosakata", q:"Bahasa Jepang untuk 'sensei' (先生) artinya...", opts:["Dokter","Guru / Pengajar","Direktur","Mahasiswa"], ans:1},
+{ch:"1-5", type:"Tata Bahasa", q:"「これは _____ です」\nKata tanya yang tepat untuk menanyakan benda ini adalah...", opts:["どこ","なに","だれ","いつ"], ans:1},
+{ch:"1-5", type:"Kosakata", q:"「ほん」(本) artinya...", opts:["Pena","Buku","Meja","Kursi"], ans:1},
+{ch:"1-5", type:"Tata Bahasa", q:"「これは ペン では ありません」artinya...", opts:["Ini adalah pena","Ini bukan pena","Itu adalah pena","Apa ini pena?"], ans:1},
+{ch:"1-5", type:"Kosakata", q:"Kata untuk 'jam / arloji' dalam bahasa Jepang...", opts:["かばん","とけい","めがね","でんわ"], ans:1},
+{ch:"1-5", type:"Tata Bahasa", q:"「あなたの かさ ですか」artinya...", opts:["Di mana payung saya?","Apakah ini payung?","Apakah ini payung Anda?","Saya tidak punya payung"], ans:2},
+{ch:"1-5", type:"Kosakata", q:"「がくせい」(学生) artinya...", opts:["Guru","Dokter","Mahasiswa / Pelajar","Pegawai"], ans:2},
+{ch:"1-5", type:"Tata Bahasa", q:"Partikel yang digunakan untuk menunjukkan kepemilikan adalah...", opts:["は","を","の","が"], ans:2},
+{ch:"1-5", type:"Kosakata", q:"Kata 'kore' (これ) merujuk kepada...", opts:["Benda yang jauh dari pembicara dan pendengar","Benda dekat pendengar","Benda dekat pembicara","Benda mana saja"], ans:2},
+
+// ===== BAB 6–10 =====
+{ch:"6-10", type:"Kosakata", q:"「ここ」の意味は？\nArti 'koko' adalah...", opts:["Di sana (jauh)","Di situ (dekat pendengar)","Di sini (dekat pembicara)","Di mana?"], ans:2},
+{ch:"6-10", type:"Kosakata", q:"「デパート」artinya...", opts:["Bandara","Hotel","Toko serba ada / Mall","Stasiun"], ans:2},
+{ch:"6-10", type:"Tata Bahasa", q:"「トイレは どこ ですか」artinya...", opts:["Ada toilet di sana","Di mana toiletnya?","Ini toilet","Toilet itu bersih"], ans:1},
+{ch:"6-10", type:"Kosakata", q:"「いくら」の意味は？", opts:["Berapa lama?","Berapa banyak?","Berapa harganya?","Kapan?"], ans:2},
+{ch:"6-10", type:"Tata Bahasa", q:"「ひとつ」「ふたつ」「みっつ」adalah cara menghitung... (Jepang asli)", opts:["Benda tipis","Benda bulat","Benda tipis panjang","Benda umum (1, 2, 3)"], ans:3},
+{ch:"6-10", type:"Kosakata", q:"「みせ」(店) artinya...", opts:["Restoran","Toko","Sekolah","Perpustakaan"], ans:1},
+{ch:"6-10", type:"Tata Bahasa", q:"Partikel yang dipakai setelah tempat tujuan (ke...) adalah...", opts:["に","を","が","と"], ans:0},
+{ch:"6-10", type:"Kosakata", q:"Kata 'soto' (外) artinya...", opts:["Dalam","Atas","Luar","Bawah"], ans:2},
+{ch:"6-10", type:"Tata Bahasa", q:"「つくえの うえ に ほんが あります」artinya...", opts:["Buku ada di bawah meja","Ada meja di atas buku","Buku ada di atas meja","Buku dan meja ada di sini"], ans:2},
+{ch:"6-10", type:"Kosakata", q:"「かいしゃ」(会社) artinya...", opts:["Rumah sakit","Kantor / Perusahaan","Bank","Sekolah"], ans:1},
+
+// ===== BAB 11–15 =====
+{ch:"11-15", type:"Kosakata", q:"「いま なんじ ですか」artinya...", opts:["Jam berapa sekarang?","Kapan kamu datang?","Sudah jam berapa?","Kamu dari mana?"], ans:0},
+{ch:"11-15", type:"Tata Bahasa", q:"「まいにち」の意味は？", opts:["Setiap minggu","Setiap bulan","Setiap hari","Setiap tahun"], ans:2},
+{ch:"11-15", type:"Kosakata", q:"「たべます」(食べます) artinya...", opts:["Minum","Tidur","Makan","Membaca"], ans:2},
+{ch:"11-15", type:"Tata Bahasa", q:"Partikel yang digunakan setelah objek langsung (kata kerja transitif) adalah...", opts:["に","を","は","で"], ans:1},
+{ch:"11-15", type:"Kosakata", q:"「のみます」(飲みます) artinya...", opts:["Makan","Membeli","Minum","Menulis"], ans:2},
+{ch:"11-15", type:"Tata Bahasa", q:"「なんじに おきますか」artinya...", opts:["Pukul berapa kamu tidur?","Pukul berapa kamu bangun?","Kapan kamu pulang?","Kapan kamu makan?"], ans:1},
+{ch:"11-15", type:"Kosakata", q:"「やすみます」(休みます) artinya...", opts:["Bermain","Istirahat / Libur","Bekerja","Belajar"], ans:1},
+{ch:"11-15", type:"Tata Bahasa", q:"「ひとりで」artinya...", opts:["Bersama teman","Sendiri","Dengan keluarga","Bersama-sama"], ans:1},
+{ch:"11-15", type:"Kosakata", q:"「どようび」(土曜日) artinya...", opts:["Senin","Jumat","Sabtu","Minggu"], ans:2},
+{ch:"11-15", type:"Tata Bahasa", q:"Bentuk negatif sopan dari 「いきます」adalah...", opts:["いきません","いかない","いきなかった","いかなかったです"], ans:0},
+
+// ===== BAB 16–20 =====
+{ch:"16-20", type:"Kosakata", q:"「さむい」(寒い) artinya...", opts:["Panas","Hangat","Dingin","Sejuk"], ans:2},
+{ch:"16-20", type:"Tata Bahasa", q:"「このまちは にぎやかです」artinya...", opts:["Kota ini sunyi","Kota ini ramai / hidup","Kota ini indah","Kota ini besar"], ans:1},
+{ch:"16-20", type:"Kosakata", q:"「すき」(好き) artinya...", opts:["Tidak suka","Suka","Benci","Biasa saja"], ans:1},
+{ch:"16-20", type:"Tata Bahasa", q:"Kata sifat い-adjektif yang benar untuk 'enak / lezat' adalah...", opts:["おいしい","きれい","しずか","べんり"], ans:0},
+{ch:"16-20", type:"Kosakata", q:"「むずかしい」(難しい) artinya...", opts:["Mudah","Sulit","Menarik","Membosankan"], ans:1},
+{ch:"16-20", type:"Tata Bahasa", q:"「にほんごは たのしいです」artinya...", opts:["Bahasa Jepang itu sulit","Bahasa Jepang itu membosankan","Bahasa Jepang itu menyenangkan","Bahasa Jepang itu tidak penting"], ans:2},
+{ch:"16-20", type:"Kosakata", q:"「ゆうめい」(有名) artinya...", opts:["Baru","Terkenal / Populer","Sibuk","Kuno"], ans:1},
+{ch:"16-20", type:"Tata Bahasa", q:"な-adjektif diikuti kata benda menggunakan...", opts:["な","の","に","を"], ans:0},
+{ch:"16-20", type:"Kosakata", q:"「いそがしい」(忙しい) artinya...", opts:["Santai","Lelah","Sibuk","Bosan"], ans:2},
+{ch:"16-20", type:"Tata Bahasa", q:"「どんな おんがくが すきですか」artinya...", opts:["Kamu suka musik apa?","Apakah kamu suka musik?","Kamu sering mendengarkan musik?","Musik apa yang populer?"], ans:0},
+
+// ===== BAB 21–25 =====
+{ch:"21-25", type:"Kosakata", q:"「できます」(できます) dalam konteks kemampuan artinya...", opts:["Tidak bisa","Mau","Bisa / Mampu","Ingin"], ans:2},
+{ch:"21-25", type:"Tata Bahasa", q:"「~たいです」digunakan untuk menyatakan...", opts:["Kemampuan","Keinginan / Harapan","Perintah","Larangan"], ans:1},
+{ch:"21-25", type:"Kosakata", q:"「りょこう」(旅行) artinya...", opts:["Pekerjaan","Perjalanan / Wisata","Hobi","Olahraga"], ans:1},
+{ch:"21-25", type:"Tata Bahasa", q:"「にほんへ いきたいです」artinya...", opts:["Saya sudah pergi ke Jepang","Saya ingin pergi ke Jepang","Saya tidak mau pergi ke Jepang","Saya sering pergi ke Jepang"], ans:1},
+{ch:"21-25", type:"Kosakata", q:"「あたらしい」(新しい) artinya...", opts:["Tua / Lama","Baru","Mahal","Murah"], ans:1},
+{ch:"21-25", type:"Tata Bahasa", q:"「~から ~まで」digunakan untuk menyatakan...", opts:["Tujuan dan alat","Dari ... sampai ...","Karena ...","Walaupun ..."], ans:1},
+{ch:"21-25", type:"Kosakata", q:"「てんき」(天気) artinya...", opts:["Musim","Cuaca","Suhu","Angin"], ans:1},
+{ch:"21-25", type:"Tata Bahasa", q:"「てform + ください」digunakan untuk...", opts:["Melarang sesuatu","Meminta / menyuruh dengan sopan","Memberi izin","Menawarkan sesuatu"], ans:1},
+{ch:"21-25", type:"Kosakata", q:"「かぜを ひきます」artinya...", opts:["Angin bertiup","Mengambil nafas","Masuk angin / Pilek","Bugar"], ans:2},
+{ch:"21-25", type:"Tata Bahasa", q:"「~ながら」digunakan untuk menyatakan...", opts:["Urutan tindakan","Dua tindakan dilakukan bersamaan","Alasan","Kemungkinan"], ans:1},
+];
+
+// Chapter groups
+const CHAPTER_GROUPS = [
+  { label: "Bab 1–5",   range: "1-5" },
+  { label: "Bab 6–10",  range: "6-10" },
+  { label: "Bab 11–15", range: "11-15" },
+  { label: "Bab 16–20", range: "16-20" },
+  { label: "Bab 21–25", range: "21-25" },
+];
+
+let selectedGroup = null;
+let examQuestions = [];
+let currentIdx = 0;
+let timerInterval = null;
+let timeLeft = 60;
+let userAnswers = [];
+
+// Build chapter selector
+const grid = document.getElementById('chapter-grid');
+CHAPTER_GROUPS.forEach((g, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'chapter-btn';
+  btn.innerHTML = g.label.replace('Bab ','') + '<br><small>Bab</small>';
+  btn.innerHTML = `<div style="font-size:13px;font-weight:700">${g.label.split('–')[0].replace('Bab ','')}-${g.label.split('–')[1]}</div><div style="font-size:9px;color:inherit;opacity:0.7;margin-top:1px">BAB</div>`;
+  btn.onclick = () => selectGroup(i);
+  grid.appendChild(btn);
+});
+// Add "Semua" button
+const allBtn = document.createElement('button');
+allBtn.className = 'chapter-btn';
+allBtn.style.gridColumn = '1 / -1';
+allBtn.innerHTML = `Semua Bab (1–25)`;
+allBtn.onclick = () => selectGroup('all');
+grid.appendChild(allBtn);
+
+function selectGroup(idx) {
+  selectedGroup = idx;
+  document.querySelectorAll('.chapter-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+}
+selectGroup('all');
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startExam() {
+  let pool;
+  if (selectedGroup === 'all') {
+    pool = ALL_QUESTIONS;
+  } else {
+    const range = CHAPTER_GROUPS[selectedGroup].range;
+    pool = ALL_QUESTIONS.filter(q => q.ch === range);
+    // If less than 50, fill with others
+    if (pool.length < 50) {
+      const others = shuffle(ALL_QUESTIONS.filter(q => q.ch !== range));
+      pool = [...pool, ...others].slice(0, 50);
+    }
+  }
+  examQuestions = shuffle(pool).slice(0, 50);
+  // Randomize options order for each question
+  examQuestions = examQuestions.map(q => {
+    const opts = q.opts.map((o, i) => ({text: o, isCorrect: i === q.ans}));
+    const shuffled = shuffle(opts);
+    return { ...q, opts: shuffled.map(o => o.text), ans: shuffled.findIndex(o => o.isCorrect) };
+  });
+  userAnswers = new Array(50).fill(null);
+  currentIdx = 0;
+
+  showScreen('exam-screen');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+const CIRCUMFERENCE = 2 * Math.PI * 16; // r=16 → 100.53
+
+function renderQuestion() {
+  const q = examQuestions[currentIdx];
+  const wrap = document.getElementById('question-wrap');
+
+  // Reset animation
+  wrap.style.animation = 'none';
+  wrap.offsetHeight;
+  wrap.style.animation = '';
+
+  document.getElementById('q-counter').textContent =
+    String(currentIdx + 1).padStart(2, '0') + ' / 50';
+  document.getElementById('progress-bar').style.width =
+    ((currentIdx / 50) * 100) + '%';
+
+  const labels = ['A','B','C','D'];
+  wrap.innerHTML = `
+    <div class="q-chapter-tag">第 ${q.ch} 課</div>
+    <div class="q-type-tag">${q.type}</div>
+    <div class="question-text">${q.q.replace(/\n/g,'<br>')}</div>
+    <div class="options-grid">
+      ${q.opts.map((o, i) => `
+        <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">
+          <span class="opt-label">${labels[i]}</span>
+          <span>${o}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">
+      ${currentIdx === 49 ? '結果を見る — Lihat Hasil ▶' : '次へ — Lanjut ▶'}
+    </button>
+  `;
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 60;
+  updateTimerDisplay();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      autoSkip();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const numEl = document.getElementById('timer-num');
+  const fgEl = document.getElementById('timer-fg');
+  if (!numEl || !fgEl) return;
+
+  numEl.textContent = timeLeft;
+  const offset = CIRCUMFERENCE * (1 - timeLeft / 60);
+  fgEl.style.strokeDashoffset = offset;
+
+  const urgent = timeLeft <= 10;
+  fgEl.classList.toggle('urgent', urgent);
+  numEl.classList.toggle('urgent-pulse', urgent);
+}
+
+function autoSkip() {
+  userAnswers[currentIdx] = -1; // skipped
+  showFeedback(false, null, true);
+  document.getElementById('next-btn').classList.add('show');
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+}
+
+function selectAnswer(idx) {
+  if (userAnswers[currentIdx] !== null) return;
+  clearInterval(timerInterval);
+
+  userAnswers[currentIdx] = idx;
+  const q = examQuestions[currentIdx];
+  const correct = idx === q.ans;
+
+  document.querySelectorAll('.option-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    if (i === idx && !correct) b.classList.add('wrong');
+  });
+
+  showFeedback(correct, q.opts[q.ans]);
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFeedback(correct, correctText, skipped = false) {
+  const bar = document.getElementById('feedback-bar');
+  if (!bar) return;
+  if (skipped) {
+    bar.className = 'feedback-bar show ng';
+    bar.innerHTML = `⏱ Waktu habis! Lanjut ke soal berikutnya.`;
+  } else if (correct) {
+    bar.className = 'feedback-bar show ok';
+    bar.innerHTML = `✓ 正解！Jawaban benar!`;
+  } else {
+    bar.className = 'feedback-bar show ng';
+    bar.innerHTML = `✗ 不正解。Jawaban yang benar: <strong style="margin-left:6px">${correctText}</strong>`;
+  }
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= 50) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  showScreen('result-screen');
+
+  let correct = 0, wrong = 0, skip = 0;
+  userAnswers.forEach((a, i) => {
+    if (a === -1) skip++;
+    else if (a === examQuestions[i].ans) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / 50) * 100);
+
+  document.getElementById('r-score').textContent = correct;
+  document.getElementById('r-total').textContent = '/ 50';
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skip;
+
+  let grade, msg, cls;
+  if (pct >= 90) { grade = 'A — 優秀'; msg = 'Luar Biasa! 素晴らしいです！'; cls = 'grade-a'; }
+  else if (pct >= 75) { grade = 'B — 良好'; msg = 'Bagus Sekali! よくできました！'; cls = 'grade-b'; }
+  else if (pct >= 60) { grade = 'C — 合格'; msg = 'Lulus! がんばりましたね！'; cls = 'grade-c'; }
+  else { grade = 'D — 不合格'; msg = 'Perlu Belajar Lagi。もっと勉強しましょう！'; cls = 'grade-d'; }
+
+  document.getElementById('r-message').textContent = msg;
+  document.getElementById('r-grade').innerHTML = `Nilai: <span class="${cls}">${grade}</span> · ${pct}%`;
+  document.getElementById('r-chapter-range').textContent =
+    selectedGroup === 'all' ? 'Bab 1–25' : `Bab ${CHAPTER_GROUPS[selectedGroup].label}`;
+
+  // Build review
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  examQuestions.forEach((q, i) => {
+    const ua = userAnswers[i];
+    const isSkip = ua === -1;
+    const isCorrect = !isSkip && ua === q.ans;
+    const cls2 = isSkip ? 'r-skip' : isCorrect ? 'r-correct' : 'r-wrong';
+    const statusCls = isSkip ? 'sk' : isCorrect ? 'ok' : 'ng';
+    const statusTxt = isSkip ? 'Waktu Habis' : isCorrect ? 'Benar ✓' : 'Salah ✗';
+
+    let ansHtml = `<strong>${q.opts[q.ans]}</strong>`;
+    if (!isCorrect && !isSkip) {
+      ansHtml = `<span class="your-wrong">${q.opts[ua]}</span> → <strong>${q.opts[q.ans]}</strong>`;
+    }
+
+    list.innerHTML += `
+      <div class="review-item ${cls2}">
+        <div class="ri-top">
+          <span class="ri-num">No. ${String(i+1).padStart(2,'0')} · Bab ${q.ch}</span>
+          <span class="ri-status ${statusCls}">${statusTxt}</span>
+        </div>
+        <div class="ri-q">${q.q.replace(/\n/g,' ')}</div>
+        <div class="ri-ans">Jawaban: ${ansHtml}</div>
+      </div>
+    `;
+  });
+}
+
+function goBack() {
+  showScreen('start-screen');
+  selectedGroup = 'all';
+  document.querySelectorAll('.chapter-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === document.querySelectorAll('.chapter-btn').length - 1);
+  });
+}
+</script>
+</body>
+</html>
